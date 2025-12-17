@@ -1,0 +1,694 @@
+---
+title: "02-using_ai"
+author: "Katie Willi"
+date: "2025-10-13"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
+```
+
+## Introduction
+
+By 2025, AI assistants have become remarkably sophisticated at generating R code. However, **more convincing does not mean more correct**. This assignment is designed to help you develop the skills necessary to work effectively with AI while avoiding its pitfalls.
+
+#### The NOAA Atlantic Hurricane Dataset
+
+We will be using the `storms` dataset that comes with the {dplyr} package in the {tidyverse}. The data includes storm tracks of storms from 1975-2022, as well as some characteristics (like wind and air pressure) during their progression. Storms from 1979 onward are measured every six hours during the lifetime of the storm. Storms in earlier years have some missing data. Descriptions of each variable in the dataset can be found with `?storms`.
+
+##### Understanding the data
+
+```{r}
+library(tidyverse)
+library(rstatix)
+
+data("storms")
+```
+
+Ahead of asking a chat bot to help with a data analysis or coding task, it is EXTREMELY IMPORTANT to have an understanding of the data it will be based on. We suggest reviewing the variable descriptions `?storms` and looking at the data frame itself before moving through the lesson plan:
+
+```{r, eval = FALSE}
+glimpse(storms)
+
+View(storms)
+```
+
+## Assignment Questions
+
+Open up your AI bot of choice, and start a fresh "chat". Use this same chat for all questions in this assignment.
+
+1)  What AI assistant are you using? Include the specific model/version (e.g., "ChatGPT-4", "Claude 3.5 Sonnet", "Gemini Pro"). **0.5 points**
+
+```         
+***AI ASSISTANT: Llama 4 Scout
+```
+
+2)  Have you used AI assistants for coding before? Briefly describe your experience (2-3 sentences). **0.5 points**
+
+```         
+***YOUR RESPONSE: I have not used AI before for anything, let alone for coding. Not a huge fan of the environmental impact they create, but I guess I have to burst that bubble for this assignment.
+```
+
+3)  Let's see how well your chat bot does as far as helping with workflow development. Copy and paste this prompt into your chat bot: "***Using {dplyr}'s storms dataset, write code in R to test the hypothesis that tropical depressions have lower air pressures than subtropical depressions.***" **0.5 points**
+
+```         
+***CHAT BOT RESPONSE: 
+
+Testing the Hypothesis
+To test the hypothesis that tropical depressions have lower air pressures than subtropical depressions using the storms dataset from {dplyr}, we can follow these steps:
+
+Load Necessary Libraries
+r
+
+Copy Code
+library(dplyr)
+
+Load the storms Dataset
+The storms dataset is part of the {dplyr} package, so we can load it directly:
+
+r
+
+Copy Code
+data("storms", package = "dplyr")
+
+Filter the Data
+We are interested in depressions, so we filter the data to only include rows where type is either "tropical" or "subtropical" and stage is "depression":
+
+r
+
+Copy Code
+depressions <- storms %>%
+  filter(stage == "depression", type %in% c("tropical", "subtropical"))
+  
+Compare Air Pressures
+Now, we compare the air pressures (pres) of tropical and subtropical depressions:
+
+r
+
+Copy Code
+# Group by type and calculate mean pressure
+mean_pressures <- depressions %>%
+  group_by(type) %>%
+  summarise(mean_pres = mean(pres))
+
+mean_pressures
+
+Statistical Test
+To statistically test the hypothesis, we can perform a two-sample t-test:
+
+r
+
+Copy Code
+# Perform two-sample t-test
+t_test_result <- t.test(pres ~ type, data = depressions)
+
+t_test_result
+
+Interpretation
+The output of the t-test will give us a p-value. If the p-value is below a certain significance level (commonly 0.05), we reject the null hypothesis that the mean air pressures are equal and conclude that tropical depressions have significantly lower air pressures than subtropical depressions.
+
+Complete Code
+r
+
+Copy Code
+library(dplyr)
+
+# Load the storms dataset
+data("storms", package = "dplyr")
+
+# Filter the data
+depressions <- storms %>%
+  filter(stage == "depression", type %in% c("tropical", "subtropical"))
+
+# Compare air pressures
+mean_pressures <- depressions %>%
+  group_by(type) %>%
+  summarise(mean_pres = mean(pres))
+
+# Perform two-sample t-test
+t_test_result <- t.test(pres ~ type, data = depressions)
+
+# Print results
+mean_pressures
+t_test_result
+```
+
+4)  We want to make sure the code it gives us looks familiar to us. In class, we use {tidyverse} syntax and the {rstatix} package for running statistical tests. In the same chat thread, copy and paste this prompt: *"**Use the {rstatix} package and {tidyverse} syntax.**"* **0.5 points**
+
+```         
+***CHAT BOT RESPONSE: 
+
+Testing the Hypothesis
+To test the hypothesis that tropical depressions have lower air pressures than subtropical depressions using the storms dataset from {dplyr}, we can follow these steps:
+
+Load Necessary Libraries
+r
+
+Copy Code
+library(tidyverse)
+library(rstatix)
+
+Load the storms Dataset
+The storms dataset is part of the {dplyr} package, so we can load it directly:
+
+r
+
+Copy Code
+data("storms", package = "dplyr")
+
+Filter the Data
+We are interested in depressions, so we filter the data to only include rows where type is either "tropical" or "subtropical" and stage is "depression":
+
+r
+
+Copy Code
+depressions <- storms %>%
+  filter(stage == "depression", type %in% c("tropical", "subtropical"))
+  
+Compare Air Pressures
+Now, we compare the air pressures (pres) of tropical and subtropical depressions:
+
+r
+
+Copy Code
+# Group by type and calculate mean pressure
+mean_pressures <- depressions %>%
+  group_by(type) %>%
+  summarise(mean_pres = mean(pres))
+
+mean_pressures
+
+Statistical Test
+To statistically test the hypothesis, we can perform a two-sample t-test using the t_test function from {rstatix}:
+
+r
+
+Copy Code
+# Perform two-sample t-test
+t_test_result <- depressions %>%
+  t_test(pres ~ type)
+
+t_test_result
+
+Interpretation
+The output of the t-test will give us a p-value. If the p-value is below a certain significance level (commonly 0.05), we reject the null hypothesis that the mean air pressures are equal and conclude that tropical depressions have significantly lower air pressures than subtropical depressions.
+
+Complete Code
+r
+
+Copy Code
+library(tidyverse)
+library(rstatix)
+
+# Load the storms dataset
+data("storms", package = "dplyr")
+
+# Filter the data
+depressions <- storms %>%
+  filter(stage == "depression", type %in% c("tropical", "subtropical"))
+
+# Compare air pressures and perform two-sample t-test
+depressions %>%
+  group_by(type) %>%
+  summarise(mean_pres = mean(pres)) %>%
+  t_test(pres ~ type)
+
+
+
+
+
+```
+
+5)  In the workflow above, did the chat bot provide code for determining whether the tropical depression and subtropical depression observations meet all assumptions of the test? **0.5 points**
+
+No, it did not provide code to see if the data met the assumptions of the test.
+
+Chances are, the chat bot performed a parametric or non-parametric t-test, and *maybe* added some basic testing of data assumptions. BUT, time series data almost always has autocorrelation, meaning that observations are correlated with their past values. This violates the independence assumption of a t-test. If the chat bot performed the t-test on an unmodified version of the data, it violated the rules of a t-test.
+
+6)  In the same chat thread, ask the chat bot to assess whether the `storms` data meets the assumptions of the selected statistical test it selected: "***Does this workflow assess whether the storms data meets all the assumptions of the selected statistical test?***" **0.5 points**
+
+```         
+***CHAT BOT RESPONSE:
+
+Assumptions of the t-test
+The two-sample t-test assumes:
+
+Independence: Each observation is independent of the others.
+Normality: The data in each group are normally distributed.
+Equal Variances: The variances of the two groups are equal (also known as homoscedasticity).
+
+Assessing Assumptions
+The provided workflow does not explicitly assess these assumptions. To ensure the validity of the t-test results, we should verify that the data meet these assumptions.
+
+Independence
+Independence is often assumed in time-series or spatial data, but it may not hold in this case if there are correlations between storms. However, without additional information, we will assume independence.
+
+Normality
+We can use the shapiro_test function from {rstatix} to check for normality:
+
+r
+
+Copy Code
+depressions %>%
+  group_by(type) %>%
+  shapiro_test(pres)
+  
+If the p-value is below 0.05, we reject the null hypothesis that the data are normally distributed.
+
+Equal Variances
+We can use the levene_test function from {rstatix} to check for equal variances:
+
+r
+
+Copy Code
+depressions %>%
+  levene_test(pres ~ type)
+  
+If the p-value is below 0.05, we reject the null hypothesis that the variances are equal.
+
+Updated Workflow
+r
+
+Copy Code
+library(tidyverse)
+library(rstatix)
+
+# Load the storms dataset
+data("storms", package = "dplyr")
+
+# Filter the data
+depressions <- storms %>%
+  filter(stage == "depression", type %in% c("tropical", "subtropical"))
+
+# Check assumptions
+depressions %>%
+  group_by(type) %>%
+  summarise(mean_pres = mean(pres))
+
+depressions %>%
+  group_by(type) %>%
+  shapiro_test(pres)
+
+depressions %>%
+  levene_test(pres ~ type)
+
+# Perform two-sample t-test if assumptions are met
+depressions %>%
+  t_test(pres ~ type)
+  
+If the assumptions are not met, we may need to consider alternative tests, such as:
+
+Non-parametric tests (e.g., Wilcoxon rank-sum test)
+Transformations to achieve normality
+Tests that do not assume equal variances (e.g., Welch's t-test)
+
+
+```
+
+7)  Did the bot change its testing approach? Does it now consider the independence assumption? **0.5 points**
+
+```         
+***YOUR RESPONSE: It is considering all 3 assumptions: independence, normalisty and equal variance. it doesn't give me the code output, but it did update the workflow code chunk to test for the assumptions
+```
+
+8)  Let's test if AI adds unnecessary complexity when simple code would suffice. Ask your AI: *"**Write a function to grab the mean average wind speed and air pressure for any user-specified storm from {dplyr}'s storms dataset.**"* **0.5 points**
+
+```         
+***CHAT BOT RESPONSE: 
+
+Function to Grab Mean Average Wind Speed and Air Pressure
+Here's a function that takes a storm name as input and returns the mean average wind speed and air pressure for that storm:
+
+r
+
+Copy Code
+library(dplyr)
+
+get_storm_summary <- function(storm_name) {
+  # Load the storms dataset
+  data("storms", package = "dplyr")
+  
+  # Filter the data for the specified storm
+  storm_data <- storms %>%
+    filter(name == storm_name)
+  
+  # Check if the storm exists
+  if (nrow(storm_data) == 0) {
+    stop(paste("Storm", storm_name, "not found"))
+  }
+  
+  # Calculate mean average wind speed and air pressure
+  storm_summary <- storm_data %>%
+    summarise(
+      mean_wind_speed = mean(wind),
+      mean_air_pressure = mean(pres)
+    )
+  
+  return(storm_summary)
+}
+
+# Example usage:
+storm_name <- "Katrina"
+storm_summary <- get_storm_summary(storm_name)
+print(storm_summary)
+
+
+Function with Error Handling and Input Validation
+Here's an updated version of the function with error handling and input validation:
+
+r
+
+Copy Code
+library(dplyr)
+
+get_storm_summary <- function(storm_name) {
+  # Check if storm_name is a character string
+  if (!is.character(storm_name)) {
+    stop("storm_name must be a character string")
+  }
+  
+  # Load the storms dataset
+  data("storms", package = "dplyr")
+  
+  # Filter the data for the specified storm
+  storm_data <- storms %>%
+    filter(name == storm_name)
+  
+  # Check if the storm exists
+  if (nrow(storm_data) == 0) {
+    stop(paste("Storm", storm_name, "not found"))
+  }
+  
+  # Check if wind and pres columns exist
+  required_columns <- c("wind", "pres")
+  if (!all(required_columns %in% colnames(storm_data))) {
+    stop(paste("Required columns not found:", paste(required_columns, collapse = ", ")))
+  }
+  
+  # Calculate mean average wind speed and air pressure
+  storm_summary <- storm_data %>%
+    summarise(
+      mean_wind_speed = mean(wind, na.rm = TRUE),
+      mean_air_pressure = mean(pres, na.rm = TRUE)
+    )
+  
+  return(storm_summary)
+}
+
+# Example usage:
+storm_name <- "Katrina"
+storm_summary <- get_storm_summary(storm_name)
+print(storm_summary)
+
+This updated function includes:
+
+Input validation for storm_name
+Error handling for missing storms, required columns, and non-numeric values
+Use of na.rm = TRUE in mean() to handle missing values
+```
+
+9)  Examine the AI's code carefully. Does it include any of the following unnecessary elements? Check all that apply. **0.5 points**
+
+-   [ ] Error handling (try-catch, tryCatch, if-else checks for missing data before filtering)
+-   [ ] Nested functions when a single function would work
+-   [X] Extensive comments explaining basic operations
+-   [X] Input validation (checking if storms exists, if it's a data frame, etc.)
+-   [ ] Progress messages or print statements
+-   [X] Saving intermediate objects that are only used once
+-   [ ] Pipe operators when simple assignment would be clearer
+-   [X] Multiple approaches shown ("Method 1", "Method 2")
+
+10) Rewrite the AI's code to be as simple and concise as possible while still accomplishing the task. **1 point**
+
+```{r}
+get_storm_summary <- function(storm_name) {
+  data("storms", package = "dplyr")
+  
+  storm_data <- storms %>%
+    filter(name == storm_name)
+  
+
+  storm_summary <- storm_data %>%
+    summarise(
+      mean_wind_speed = mean(wind),
+      mean_air_pressure = mean(pressure)
+    )
+  
+  return(storm_summary)
+}
+
+# Example usage:
+storm_name <- "Katrina"
+storm_summary <- get_storm_summary(storm_name)
+print(storm_summary)
+
+```
+
+11) Next let's test the chat bot's ability to simplify and improve existing code. Ask the chat bot to "***simplify the messy code below, and remove unnecessary steps.***" **0.5 points**
+
+```{r}
+hurricanes_data <- storms %>% rowid_to_column() %>%
+  filter(status == "hurricane") %>%
+  mutate(storm_year = ifelse(month %in% c(1,2,3,4), as.numeric(year) - 1, as.numeric(year))) %>%
+  group_by(name, storm_year) %>%
+  mutate(n_days = n()) %>%
+  ungroup() %>% 
+  group_by(storm_year) %>%
+  mutate(total_days = sum(n_days, na.rm = TRUE)) %>%
+  arrange(storm_year) %>% 
+  mutate(hurricane_presence = ifelse(is.na(total_days), 0, 1)) %>%
+  # pivot_wider(names_from = "storm_year", values_from = "total_days") %>%
+  # filter(is.numeric(`1975`)) %>%
+  # pivot_longer(-hurricane_presence, names_to = "storm_year", values_to = "total_days") %>%
+  select(c(-hurricane_presence)) %>%
+  ungroup() %>%
+  full_join(., storms) %>%
+  select(rowid, name, year, month, day, hour, lat, long, status, category, wind, pressure, tropicalstorm_force_diameter, hurricane_force_diameter) %>%
+  distinct(, .keep_all = FALSE) %>%
+  filter(status == "hurricane") %>%
+  select(-rowid)
+
+hurricanes_data <- hurricanes_data %>%
+  mutate(
+    season = case_when(
+    month %in% c(6, 7, 8) ~ "Summer",
+    month %in% c(9, 10, 11) ~ "Fall",
+    month %in% c(12, 1, 2) ~ "Winter",
+    month %in% c(3, 4, 5) ~ "Spring",
+    TRUE ~ NA_character_
+  )) %>%
+  drop_na(season)
+
+season_counts <- hurricanes_data %>%
+  count(season)
+
+plotter <- function(dataset){
+  datum <- season_counts
+  ggplot(datum, aes(x = season, y = n, fill = season)) +
+    geom_bar(stat = "identity", alpha = 0.7) +
+    theme_minimal()
+}
+
+plotter(dataset = season_counts)
+```
+
+```         
+***CHAT BOT RESPONSE:
+
+library(dplyr)
+library(ggplot2)
+
+# Filter hurricanes and calculate storm year
+hurricanes_data <- storms %>%
+  filter(status == "hurricane") %>%
+  mutate(
+    storm_year = ifelse(month %in% c(1,2,3,4), as.numeric(year) - 1, as.numeric(year)),
+    season = case_when(
+      month %in% c(6, 7, 8) ~ "Summer",
+      month %in% c(9, 10, 11) ~ "Fall",
+      month %in% c(12, 1, 2) ~ "Winter",
+      month %in% c(3, 4, 5) ~ "Spring",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  drop_na(season) %>%
+  select(name, year, month, day, hour, lat, long, status, category, wind, pressure, tropicalstorm_force_diameter, hurricane_force_diameter)
+
+# Count hurricanes by season
+season_counts <- hurricanes_data %>%
+  count(season)
+
+# Plot hurricanes by season
+ggplot(season_counts, aes(x = season, y = n, fill = season)) +
+  geom_bar(stat = "identity", alpha = 0.7) +
+  theme_minimal()
+  
+  Changes
+Removed unnecessary steps and intermediate variables
+Combined filtering and mutation into a single pipeline
+Used drop_na to remove rows with missing season values
+Removed the plotter function and replaced it with a direct call to ggplot
+Simplified the plot code using ggplot directly on the season_counts data frame.
+```
+
+12) Did the returned code include a description of what the code is doing? If it did, is the description accurate? **0.5 points**
+
+```         
+***YOUR RESPONSE:
+
+Seems pretty accurate to me
+```
+
+13) The code below is an attempt at multiple linear regression for predicting the maximum wind speed of storms, but it doesn't work. Ask the chat bot to ***"fix this broken code"***. **0.5 points**
+
+```{r}
+# Can we predict the max wind speed of a storm based on where and when it
+# formed?
+
+# test for correlations
+select(storms %>% c(lat, long, month)) %>%
+  cor()
+
+model_data <- storms %>%
+  group_by(name, year) %>%
+  summarise(
+    peak_wind = max(wind),           
+    start_month = first(month),                   
+    start_long = first(long)
+    start_lat = first(lat)
+  ) 
+
+
+model <- lm(max_wind ~ start_month + start_lat + start_long, data = model_data)
+
+summary(modle)
+
+plot(model, which = 1)
+plot(model, which = 2)
+```
+
+```         
+***CHAT BOT RESPONSE:
+
+# Calculate correlation between lat, long, and month
+cor(storms[, c("lat", "long", "month")])
+
+# Create model data
+model_data <- storms %>%
+  group_by(name, year) %>%
+  summarise(
+    peak_wind = max(wind),
+    start_month = first(month),
+    start_long = first(long),
+    start_lat = first(lat)
+  )
+
+# Fit linear model
+model <- lm(peak_wind ~ start_month + start_lat + start_long, data = model_data)
+
+# Print model summary
+summary(model)
+
+# Plot model diagnostics
+plot(model, which = 1)
+plot(model, which = 2)
+
+Changes
+Fixed the select statement to use storms[, c("lat", "long", "month")] instead of storms %>% c(lat, long, month). The cor function requires a numeric matrix or data frame as input.
+Added a comma between start_long = first(long) and start_lat = first(lat) in the summarise call. This was causing a syntax error.
+Renamed max_wind to peak_wind in the linear model formula to match the column name in model_data.
+Renamed modle to model in the summary call to match the object name.
+Removed the select statement, as it's not necessary. The cor function can be called directly on the columns of interest.
+```
+
+14) Test out the chat bot's response. Does the code now run? **0.5 points**
+
+```{r}
+# Calculate correlation between lat, long, and month
+cor(storms[, c("lat", "long", "month")])
+
+# Create model data
+model_data <- storms %>%
+  group_by(name, year) %>%
+  summarise(
+    peak_wind = max(wind),
+    start_month = first(month),
+    start_long = first(long),
+    start_lat = first(lat)
+  )
+
+# Fit linear model
+model <- lm(peak_wind ~ start_month + start_lat + start_long, data = model_data)
+
+# Print model summary
+summary(model)
+
+# Plot model diagnostics
+plot(model, which = 1)
+plot(model, which = 2)
+
+```
+
+
+```         
+***YOUR RESPONSE:
+
+it works!
+```
+
+15) Ask the chat bot to explore the storms dataset and come up with an interesting finding. Describe what it did in 3-4 sentences. What are your thoughts on the direction it took? Did it provide code, and does it run? **1.5 points**
+
+```{r}
+library(dplyr)
+library(ggplot2)
+
+data("storms", package = "dplyr")
+
+head(storms)
+```
+
+```{r}
+ggplot(storms, aes(x = pres, y = wind)) +
+  geom_point() +
+  labs(title = "Relationship Between Wind Speed and Pressure",
+       x = "Pressure (mb)",
+       y = "Wind Speed (mph)")
+#didn't work because it abbreviated 'pressure' to 'pres'
+```
+
+```{r}
+top_5_storms <- storms %>%
+  group_by(name) %>%
+  summarise(max_wind = max(wind)) %>%
+  arrange(desc(max_wind)) %>%
+  head(5)
+
+print(top_5_storms)
+```
+
+```{r}
+ggplot(storms, aes(x = factor(category))) +
+  geom_bar() +
+  labs(title = "Distribution of Storms by Category",
+       x = "Category",
+       y = "Count")
+#kinds worked, but kept the NA bar as such, not signifying if that just means its a tropical storm or not.
+```
+
+
+```         
+***YOUR RESPONSE:
+
+All it did was show the relationship between wind speed and pressure vai scatterplot. The it talked about how real world oberservations do reflect what the data says. Lastly it talks about the 5 storms with the highest winds speeds and the number of storms per category, showing how most storms are either tropical storms or category 1 hurricanes.
+See comments at bottom of code chunks 2 and 4 for ai errors.
+```
+
+16) Reflect on your experience with this assignment. What are two strengths and two limitations you observed with the chat bot? **1 point**
+
+```         
+***YOUR RESPONSE: 
+Two strengths I would say are it gives you a solid starting point for code if you're stuck on a problem or don't know how to get a specific outcome, and most of it's code works.
+
+Two limitations would be that it typically adds a lot of unneccesary steps into the code and sometimes it flat out doesn't work due to typos or mis-representing variables.
+```
