@@ -1,0 +1,224 @@
+---
+title: "Corr_Simple_Linear_Regress"
+author: "Micheal_Gartland"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+source("setup.R")
+```
+
+7.1
+filter to salamander
+```{r}
+data("and_vertebrates")
+```
+
+```{r}
+sal <- and_vertebrates %>%
+  #find observations that contain the string "salamander" in the species column
+  filter(str_detect(species, "salamander")) %>%
+  drop_na(length_2_mm, weight_g)
+```
+
+7.1.0.1 EDA
+```{r}
+ggplot(sal) +
+  geom_point(aes(x = length_2_mm, y = weight_g), color = "black") +
+  theme_bw()
+```
+
+7.1.0.1.1 parametric vs non-parametric correlation tests
+```{r}
+hist(sal$length_2_mm) #slightly skewed
+```
+
+```{r}
+hist(sal$weight_g) #definetly non normal distribution
+```
+
+Shapiro test
+```{r}
+sal_sub <- sal %>% slice_sample(n = 5000)
+
+shapiro.test(sal_sub$length_2_mm)
+```
+
+```{r}
+shapiro.test(sal_sub$weight_g)
+```
+
+7.1.0.2 Correlation test in R
+```{r}
+cor_test(sal,
+         var = c(length_2_mm, weight_g), #vector of continuous var we want to test
+         alternative = "two.sided", #we want to test both positive and negative corr.
+         method = "spearman") #spearman is for non-parametric corr. method
+```
+
+7.2 Simple linear regression with crabs
+```{r}
+data("pie_crab")
+```
+
+```{r}
+hist(pie_crab$latitude)
+```
+
+```{r}
+hist(pie_crab$size)
+```
+
+visualizing
+```{r}
+ggplot(data = pie_crab, aes(x = latitude, y = size)) +
+  geom_point(color = "black") +
+  geom_smooth(method = "lm", se = TRUE) +
+  theme_bw()
+```
+
+7.2.0.1 simple linear regression in R
+```{r}
+slr_model <- lm(size ~ latitude, data = pie_crab) #lm(response ~ predictor, data = dataset)
+
+summary(slr_model)
+```
+
+
+7.2.0.2 Predicting crab size
+```{r}
+new_lat <- tibble(latitude = c(32, 36, 38))
+
+predict(slr_model, newdata = new_lat)
+```
+
+7.3 Exercises
+```{r}
+data("ntl_airtemp")
+data("ntl_icecover")
+```
+
+average lake ice duration across years
+```{r}
+avg_icecover <- ntl_icecover %>%
+  #mutate within group by, and create a new variable for the WATER year (Oct - Sept). Water year is the FUTURE year, so we do year + 1
+  group_by(wyear = year + 1) %>%
+  summarise(mean_duration = mean(ice_duration, na.rm = TRUE))
+```
+
+```{r}
+ntl_airtemp_wyear <- ntl_airtemp %>%
+  mutate(wyear = if_else(month(sampledate) < 10, year, year + 1))
+```
+
+```{r}
+ntl_winter_airtemp <- ntl_airtemp_wyear %>%
+  filter(lubridate::month(sampledate) %in% c(11, 12, 1:4)) %>% #filter the months from Nov to April
+  group_by(wyear) %>%
+  summarise(mean_air_temp = mean(ave_air_temp_adjusted))
+```
+
+1. Join your table of (water-)yearly average winter temperatures to our avg_icecover object. Save this new table as icecover_temp. (HINT: use a join() function to do this)
+
+```{r}
+icecover_temp <- ntl_airtemp_wyear %>% inner_join(avg_icecover, by = "wyear")
+```
+
+2. Visualize the data by plotting our variables against one another, and using histograms. Is their relationship linear? Are our variables normally distributed?
+
+```{r}
+icecover_temp %>%
+  ggplot() +
+  geom_point(mapping = aes(x = mean_duration, y = ave_air_temp_adjusted)) +
+  geom_smooth(mapping = aes(x = mean_duration, y = ave_air_temp_adjusted), method = lm)
+#the variables are slightly linear in nature, though with the large range of data points per x-value, it can be hard to tell
+```
+
+
+```{r}
+hist(icecover_temp$mean_duration)
+#roughly normally distributed, though seems ever so slightly skewed
+```
+
+```{r}
+icecover_temp_sub <- icecover_temp %>% slice_sample(n = 5000)
+
+shapiro.test(icecover_temp_sub$mean_duration)
+#or not. With a p-value of 2.2e-16, we are not normally distributed for mean duration
+```
+
+
+```{r}
+hist(icecover_temp$ave_air_temp_adjusted)
+#definitely not normally distributed, but let's check just in case
+```
+
+```{r}
+shapiro.test(icecover_temp_sub$ave_air_temp_adjusted)
+#aparently R really like the number 2.2e-16, since that's been the p-value of both tests in the walkthrough and now both of these, but I guess that means this is also not normally distributed
+```
+
+
+3. Perform a correlation test on icecover_temp to see whether there is a significant relationship between mean ice duration and mean air temperature. If so, is the relationship positive or negative? What is the correlation coefficient?
+
+```{r}
+#since we are not normally distributed in either variable, I'll be doing a non-parametric test
+cor_test(icecover_temp,
+         vars = c(mean_duration, ave_air_temp_adjusted),
+         alternative = "two.sided",
+         method = "spearman")
+```
+
+There seems to be a negative relationship between mean ice duration and mean air temperature, however with a correlation coefficient of -0.048, it suggests a very weak positive relationship, thought with a p-value of 7.84e-30, it does mean its technically statically significant.
+
+4. Develop of simple linear model to then predict the mean ice duration when mean winter temperatures are -2 degrees, 0 degrees, and 2 degrees.
+
+```{r}
+ice_model <- lm(mean_duration ~ ave_air_temp_adjusted, data = icecover_temp)
+
+summary(ice_model)
+```
+
+```{r}
+new_temp <- tibble(ave_air_temp_adjusted = c(-2, 0, 2))
+
+predict(ice_model, newdata = new_temp)
+```
+
+-2 degrees is predicted to have a mean ice cover duration of 102.2805
+0 degrees is predicted to have a mean ice cover duration of 102.0957
+2 degrees is predicted to have a mean ice cover duration of 101.9108
+
+
+
+5. Plot the mean air temperature against the mean ice cover duration. Include our simple linear regression (i.e., the line of best fit) in the plot.
+```{r}
+ggplot(data = icecover_temp, aes(x = ave_air_temp_adjusted, y = mean_duration)) +
+  geom_point(color = "black") +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_bw()
+```
+
+6. What is the slope, intercept, and residual standard error of our simple linear regression?
+
+```{r}
+summary(ice_model)
+```
+
+slope = -0.092433
+intercept = 102.095653
+residual error of our simple linear regression = 18.68 on 55149 degrees of freedom
+
+
+
+
+
+
+
+
+
