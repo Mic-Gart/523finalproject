@@ -1,0 +1,123 @@
+---
+title: "Forestry"
+author: "Micheal_Gartland"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+source("setup.R")
+```
+
+
+```{r}
+hourglass_tree <- read_csv("data/hourglass_trees_long_correct.csv") %>%
+  drop_na(species)
+```
+
+```{r}
+hourglass_cover <- read_csv("data/hourglass_cover_long_correct.csv")
+```
+
+```{r}
+grass_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Grasses")
+```
+
+```{r}
+glmGrasses <- glm(value ~ Year + community, data = grass_cover)
+```
+
+```{r}
+tab_model(glmGrasses)
+```
+
+
+```{r}
+trees_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Trees")
+
+glmTrees <- glm(value ~ Year + community, data = trees_cover)
+glmTrees
+tab_model(glmTrees)
+```
+
+```{r}
+rocks_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Rock")
+
+glmRocks <- glm(value ~ Year + community, data = rocks_cover)
+glmRocks
+tab_model(glmRocks)
+```
+
+```{r}
+forbes_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Forbes")
+
+glmForbes <- glm(value ~ Year + community, data = forbes_cover)
+glmForbes
+tab_model(glmForbes)
+```
+
+```{r}
+shrubs_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Shrubs")
+  
+glmShrubs <- glm(value ~ Year + community, data = shrubs_cover)
+glmShrubs
+tab_model(glmShrubs)
+```
+
+
+```{r}
+deadtrees_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Dead Trees")
+
+glmDeadtrees <- glm(value ~ Year + community, data = deadtrees_cover)
+glmDeadtrees
+tab_model(glmDeadtrees)
+```
+
+
+```{r}
+Bareground_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Bare Ground")
+
+glmBareground <- glm(value ~ Year + community, data = Bareground_cover)
+glmBareground
+tab_model(glmBareground)
+```
+
+
+```{r}
+Litter_cover <- hourglass_cover %>%
+  filter(meas_type == "cover") %>%
+  filter(type == "Litter")
+
+glmLitter <- glm(value ~ Year + community, data = Litter_cover)
+glmLitter
+tab_model(glmLitter)
+```
+
+
+
+
+
+
+
+
+
+
+

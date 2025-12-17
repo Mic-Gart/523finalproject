@@ -1,0 +1,434 @@
+---
+title: "Data_Visualization"
+author: "Micheal_Gartland"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Set up
+```{r}
+source("setup.R")
+```
+
+Load Data
+```{r}
+census_data <- read_csv("data/larimer_census.csv")
+```
+
+Basic Plot
+```{r}
+census_data %>% 
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(color = "black")
+```
+
+Specific color and size value
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(color = "red", size = 4, alpha = 0.5)
+```
+
+Size by a variable
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "red")
+```
+
+Color by a variable
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(color = median_income), size = 4)
+```
+
+Titles and limits
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  xlim(c(20, 70)) +
+  ylim(c(0, 35))
+```
+
+
+Titles and limits, but a little different
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  labs(
+    title = "Census Tract socioeconomic data for Larimer County", 
+    x = "Median Age",
+    y = "People of Color (%)"
+  ) +
+  xlim(c(20, 70)) +
+  ylim(c(0, 35))
+```
+
+
+Customizing with the Theme function
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  theme(
+    plot.title = element_text(size = 16, color = "blue"),
+    axis.title.x = element_text(face = "italic", color = "orange"),
+    axis.title.y = element_text(face = "bold"),
+    panel.grid.major = element_line(color = "black")
+  )
+```
+
+Angle Axis labels
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  scale_x_continuous(breaks = seq(15, 90, 5)) +
+  theme(
+    axis.text.x = element_text(angle = 45)
+  )
+```
+
+Theme Minimal
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  theme_minimal()
+```
+
+Theme Classic
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  theme_classic()
+```
+
+More Themes
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  ggthemes::theme_wsj() +
+  #this makes the text smaller \/
+  theme(text = element_text(size = 8))
+```
+
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  ggthemes::theme_economist()
+```
+
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income), color = "black") +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  ggthemes::theme_economist() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+Continuous color scales Viridis
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income)) +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  viridis::scale_color_viridis()
+```
+
+Color palette RColorBrewer
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income)) +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  scale_color_distiller(palette = "Greens", direction = 1)
+```
+
+Size using scale_radius
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income)) +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  scale_color_distiller(palette = "Greens", direction = 1) +
+  scale_radius(range = c(0.5, 6))
+```
+
+Legend cleaning
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income)) +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  scale_color_distiller(palette = "BuGn", direction = 1) +
+  scale_radius(range = c(2, 6)) +
+  theme_minimal() +
+  #customizing the legend
+  guides(color= guide_legend(title = "Median Income"), size=guide_legend(title = "Median Income"))
+```
+
+Annotation
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income)) +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  scale_color_distiller(palette = "BuGn", direction = 1) +
+  scale_radius(range = c(2, 6)) +
+  theme_minimal() +
+  guides(color= guide_legend(title = "Median Income"), size=guide_legend(title = "Median Income")) +
+  #adding annotation
+  annotate(geom = "text", x=76, y = 62, 
+           label = "Rocky Mountain National Park region \n Total Population: 53")
+```
+
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income)) +
+  ggtitle("Census Tract socioeconomic data for Larimer County") +
+  xlab("Median Age") +
+  ylab("People of Color (%)") +
+  scale_color_distiller(palette = "BuGn", direction = 1) +
+  scale_radius(range = c(2, 6)) +
+  theme_minimal() +
+  guides(color= guide_legend(title = "Median Income"), size=guide_legend(title = "Median Income")) +
+  annotate(geom = "text", x=76, y = 62, 
+           label = "Rocky Mountain National Park region \n Total Population: 53") +
+  #adding an arrow
+  geom_curve(
+    aes(
+      x = 82, 
+      xend = 88,
+      y = 60,
+      yend = 57.5
+    ),
+    arrow = arrow(length = unit(0.2, "cm")),
+    size = 0.5,
+    curvature = -0.3
+  )
+```
+
+Finalizing and saving
+```{r}
+census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income), alpha = 0.9) +
+  labs(
+    title = "Socioeconomic data for Larimer County",
+    subtitle = "Median age, median income, and percentage of people of color for each census tract",
+    x = "Median Age",
+    y = "People of Color (%)",
+    caption = "Data obtained from the U.S. Census 5-year American Community Survey Samples for 2017-2021"
+  )+
+  scale_radius(range = c(2, 6)) +
+  theme_classic() +
+  scale_color_viridis() + #use the Viridis palette
+  guides(color = guide_legend(title = "Median Income"),
+         size = guide_legend(title = "Median Income")) +
+  theme(
+    axis.title = element_text(face = "bold", size = 10),
+    plot.title = element_text(face = "bold",size = 15, margin = unit(c(1,1,1,1), "cm")),
+    plot.subtitle = element_text(size = 10, margin = unit(c(-0.5,0.5,0.5,0.5), "cm")),
+    plot.caption = element_text(face = "italic", hjust = -0.2),
+    plot.title.position = "plot", #sets the title to the left
+    legend.position = "bottom",
+    legend.text = element_text(size = 8)
+  ) +
+  annotate(geom = "text",
+           x = 74,
+           y = 62,
+           label = "Rocky Mountain National Park region \n Total Populaion: 53",
+           size = 3,
+           color = "black") +
+  geom_curve(
+    aes(
+      x = 82,
+      xend = 88,
+      y = 60,
+      yend = 57.5
+    ),
+    arrow = arrow(length = unit(0.2, "cm")),
+    size = 0.5,
+    color = "black",
+    curvature = -0.3
+  )
+```
+
+Interactive
+```{r}
+ggplotly(census_data %>%
+  ggplot(aes(x = median_age, y = percent_bipoc)) +
+  geom_point(aes(size = median_income, color = median_income), alpha = 0.9) +
+  labs(
+    title = "Socioeconomic data for Larimer County",
+    subtitle = "Median age, median income, and percentage of people of color for each census tract",
+    x = "Median Age",
+    y = "People of Color (%)",
+    caption = "Data obtained from the U.S. Census 5-year American Community Survey Samples for 2017-2021"
+  )+
+  scale_radius(range = c(2, 6)) +
+  theme_classic() +
+  scale_color_viridis() + #use the Viridis palette
+  guides(color = guide_legend(title = "Median Income"),
+         size = guide_legend(title = "Median Income")) +
+  theme(
+    axis.title = element_text(face = "bold", size = 10),
+    plot.title = element_text(face = "bold",size = 15, margin = unit(c(1,1,1,1), "cm")),
+    plot.subtitle = element_text(size = 10, margin = unit(c(-0.5,0.5,0.5,0.5), "cm")),
+    plot.caption = element_text(face = "italic", hjust = -0.2),
+    plot.title.position = "plot", #sets the title to the left
+    legend.position = "bottom",
+    legend.text = element_text(size = 8)
+  ) +
+  annotate(geom = "text",
+           x = 74,
+           y = 62,
+           label = "Rocky Mountain National Park region \n Total Populaion: 53",
+           size = 3,
+           color = "black") +
+  geom_curve(
+    aes(
+      x = 82,
+      xend = 88,
+      y = 60,
+      yend = 57.5
+    ),
+    arrow = arrow(length = unit(0.2, "cm")),
+    size = 0.5,
+    color = "black",
+    curvature = -0.3
+  )
+)
+```
+
+
+ASSIGNMENT
+Good plot:
+```{r}
+data <- read_csv("data/Pokemon_Data.csv")
+```
+
+```{r}
+data_M <- data %>%
+  select(-c(Classification,`Original Pokemon ID`, `Alternate Form Name`, `Legendary Type`, `Primary Ability Description`, `Secondary Ability`, `Secondary Ability Description`, `Hidden Ability`, `Hidden Ability Description`, `Special Event Ability`, `Special Event Ability Description`, `Secondary Egg Group`, `Evolution Details`, `Pre-Evolution Pokemon Id` ))
+```
+
+```{r}
+data_G <- data_M %>%
+  mutate(Generation = case_when(
+    `Pokedex Number` >= 1 & `Pokedex Number` <= 151 ~ "1",
+    `Pokedex Number` >= 152 & `Pokedex Number` <= 251 ~ "2",
+    `Pokedex Number` >= 252 & `Pokedex Number` <= 386 ~ "3",
+    `Pokedex Number` >= 387 & `Pokedex Number` <= 493 ~ "4",
+    `Pokedex Number` >= 494 & `Pokedex Number` <= 649 ~ "5",
+    `Pokedex Number` >= 650 & `Pokedex Number` <= 721 ~ "6",
+    `Pokedex Number` >= 722 & `Pokedex Number` <= 809 ~ "7",
+    `Pokedex Number` >= 810 & `Pokedex Number` <= 898 ~ "8",
+    `Pokedex Number` >= 899 & `Pokedex Number` <= 905 ~ "L_A",
+    `Pokedex Number` >= 906 & `Pokedex Number` <= 1025 ~ "9"))
+```
+
+```{r}
+data_G %>%
+  ggplot() +
+  geom_point(mapping = aes(x = `Pokemon Weight`, y = `Pokemon Height`, color = Generation)) +
+  ylim(c(0, 21)) +
+  scale_colour_manual(values = c("red", "gold", "darkblue", "grey", "black", "lightblue","orange", "blue", "purple","darkgreen")) +
+  facet_wrap(~Generation, scales = "free") +
+  labs(
+    title = "Pokemon Height and Weight by Generation",
+    x = "Weight (kg)",
+    y = "Height (m)"
+  ) +
+  theme(
+    plot.title = element_text(size = 16, color = "red"),
+    axis.title.x = element_text(color = "blue"),
+    axis.title.y = element_text(color = "green"),
+    legend.title = element_text(face = "bold", color = "gold")
+  )
+```
+
+
+
+Bad plot:
+```{r}
+data_G %>%
+  ggplot() +
+  geom_violin(mapping = aes(x = Generation, y = `Defense Stat`, color = "black")) +
+  facet_grid(~`Game(s) of Origin`) +
+  labs(
+    title = "Um... what?",
+    subtitle = "Where'd the title go?",
+    x = "Lines? Time isn't made out of lines. Time is made out of circles, and that is why clocks are round",
+    y = "I have fallen..."
+  ) +
+  guides(color = guide_legend(title = "Why does black = red??")) +
+  dark_theme_classic() +
+  theme(
+    plot.title = element_text(size = 25, color = "yellow4", angle = 87),
+    plot.subtitle = element_text(size = 5, color = "lightgreen"),
+    axis.text.x = element_text(color = "pink", angle = 181),
+    axis.title.y = element_text(color = "purple", angle = 180),
+    axis.title.x = element_text(color = "darkgreen", angle = 180),
+    axis.text.y = element_text(color = "yellow", angle = 210),
+    legend.title = element_text(color = "darkred", angle = 65)
+  )
+```
+
+Two things that are wrong with this bad plot:
+The data is incomprhensible with a set scale, not free scale
+The colors and angles of the labels are all off and wonky
+also, the titles make no sense
+also also, why is my title in the stratosphere?
+
+
+
+

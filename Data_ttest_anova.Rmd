@@ -1,0 +1,263 @@
+---
+title: "Data_ttest_ANOVA"
+author: "Micheal_Gartland"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+DATA ASSUMPTIONS:
+
+- 20-30 observations per row in comparison
+- If you do not have enough samples, normal distribution must also be met:
+      Shapiro-Wilks test.
+- all samples need to be independent of one another
+- equal variance among the 2 or more categorical groups
+      Levene's test.
+- If you can't meet equal variance assumption:
+  - Transforming the data set:
+    - log(), log(10), sqrt()
+    
+t-test:
+if assumptions are met: t_test(..., var.equal = TRUE)
+if assumptions are NOT met: t_test(..., var.equal = FALSE)
+
+
+ANOVA:
+PARAMETRIC approach if assumptions are met: anova_test()
+NON PARAMETRIC if assumptions are NOT met: kruskal_test()
+
+```{r}
+source("setup.R")
+```
+6.1 Explore the dataset
+
+view the data structure
+```{r}
+glimpse(and_vertebrates)
+```
+
+explore the metadata in the Help pane
+```{r}
+?and_vertebrates
+```
+
+6.2 t-test - Compare two means
+
+```{r}
+#create a new variable for downstream analysis
+trout_clean <- and_vertebrates %>%
+  #filter species (remember spelling and capitalization are IMPORTANT)
+  filter(species == "Cutthroat trout") %>%
+  #remove NA values for weight
+  drop_na(weight_g)
+```
+
+```{r}
+trout_clean %>%
+  ggplot(aes(x = section, y = weight_g)) +
+  geom_boxplot()
+```
+
+6.2.1 Assumptions
+```{r}
+trout_clean %>%
+  levene_test(weight_g ~ section)
+```
+
+6.2.1.1 Variable transformation
+```{r}
+hist(trout_clean$weight_g)
+```
+
+```{r}
+trout_clean %>%
+  levene_test(log(weight_g) ~ section)
+```
+
+```{r}
+trout_clean %>%
+  mutate(weight_log = log(weight_g)) %>%
+  t_test(weight_log ~ section, var.equal = TRUE, detailed = TRUE)
+```
+
+```{r}
+trout_clean %>%
+  t_test(weight_g ~ section, var.equal = FALSE, detailed = TRUE)
+```
+
+6.3 ANOVA test - compare more than two means
+```{r}
+#create a new variable to use for downstream analysis
+trout_cc <- trout_clean %>%
+  filter(section == "CC")
+```
+
+```{r}
+trout_cc %>%
+  group_by(unittype) %>%
+  count()
+```
+
+```{r}
+#override out trout_cc cariable with our groups of interest
+trout_cc <- trout_cc %>%
+  #note this line of code is the same as doing filter(!is.na(unittype))
+  drop_na(unittype) %>%
+  filter(unittype %in% c("C", "P", "SC"))
+```
+
+6.3.1 Assumptions
+normality:
+```{r}
+trout_cc %>%
+  group_by(unittype) %>%
+  shapiro_test(weight_g)
+```
+
+equal variances
+```{r}
+trout_cc %>%
+  levene_test(weight_g ~ unittype)
+```
+
+```{r}
+trout_cc %>%
+  kruskal_test(weight_g ~ unittype)
+```
+
+```{r}
+trout_cc %>%
+  ggplot(aes(x = unittype, y= weight_g, color = unittype)) +
+  geom_boxplot()
+```
+
+```{r}
+trout_cc %>%
+  #since we are making a histogram, only need an 'x' variable
+  ggplot(aes(x = weight_g)) +
+  geom_histogram() +
+  #separate plot by unittype
+  facet_wrap(~unittype, ncol = 1)
+```
+
+6.3.1.1 Post-Hoc Analysis
+```{r}
+trout_cc %>%
+  dunn_test(weight_g ~ unittype)
+```
+
+
+
+6.4 Excercises
+1. t-test and setup
+```{r}
+salamander_clean <- and_vertebrates %>%
+  filter(species == "Coastal giant salamander") %>%
+  drop_na(length_1_mm)
+```
+
+```{r}
+salamander_clean %>%
+  ggplot(aes(x = section, y = length_1_mm)) +
+  geom_boxplot()
+```
+
+```{r}
+salamander_clean %>%
+  levene_test(length_1_mm ~ section)
+```
+this test shows us that the variances aren't equal, lets see what we can do
+
+
+```{r}
+hist(salamander_clean$length_1_mm)
+```
+we see that the data is slightly skewed, so lets try a log shift
+
+
+```{r}
+salamander_clean %>%
+  levene_test(log(length_1_mm) ~ section)
+```
+however, a log transformation doesn't result in a high enough p-value (0.002) to make the variances equal, so I will be using a welch test, since the variances are not equal
+
+
+```{r}
+salamander_clean %>%
+  t_test(length_1_mm ~ section, var.equal = FALSE, detailed = TRUE)
+```
+
+with a p-value of 1.26e-63, we can reject the null hypothesis can confirm that the snout lengths between forest types are significantly different.
+
+
+2. ANOVA test
+gonna use clear cut forests since, similar to the trout example, the snout length is larger in clear cut forests.
+```{r}
+salamander_cc <- salamander_clean %>%
+  filter(section == "CC")
+```
+
+```{r}
+salamander_cc %>% 
+  group_by(unittype) %>%
+  count()
+```
+
+```{r}
+salamander_cc <- salamander_cc %>%
+  drop_na(unittype) %>%
+  filter(unittype %in% c("C", "P", "SC"))
+```
+
+```{r}
+salamander_cc %>%
+  group_by(unittype) %>%
+  shapiro_test(length_1_mm)
+```
+
+seeing very small p values for all 3 channels, we can see that none of the 3 data sets are normally distributed
+
+```{r}
+salamander_cc %>%
+  levene_test(length_1_mm ~ unittype)
+```
+
+not as small as the shapiro test value, but still well below 0.05, this shows that thte variances of the group aren't equal, meaning we need to do a non-parametric ANOVA test.
+
+```{r}
+salamander_cc %>%
+  kruskal_test(length_1_mm ~ unittype)
+```
+with a p-value of 7.24e-27, we see that at least one group has a significantly longer snout length than another. Box plot time!
+
+```{r}
+salamander_cc %>%
+  ggplot(aes(x = unittype, y = length_1_mm, color = unittype)) +
+  geom_boxplot()
+```
+Well, C and P look larger than SC, but between the 2... no clue. maybe a histogram will help.
+
+```{r}
+salamander_cc %>%
+  ggplot(aes(x = length_1_mm)) +
+  geom_histogram() +
+  facet_wrap(~unittype, ncol = 1)
+```
+This shows that C may be the largest of the 3. lets see what that post-hoc analysis says
+
+```{r}
+salamander_cc %>%
+  dunn_test(length_1_mm ~ unittype)
+```
+
+So, looking at the post-hoc, it tells us that C and P are each significantly different than SC, but that C and P compared to each other are not significantly different than one another, with a p-value of only .823.
+
+
+
+
+
